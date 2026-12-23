@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MinoMart Japan 3D</title>
+<style>
+:root{--red:#d92736;--navy:#174b8b}
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,sans-serif;background:linear-gradient(#fff,#e6eef8);color:#14213d;overflow-x:hidden}
+header,section,footer{max-width:760px;margin:auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.logo{font-weight:900;font-size:1.25rem;color:var(--navy);display:flex;align-items:center;gap:8px}
+.logo i{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff7a85,var(--red) 60%,#8c0f1c)}
+button{font:inherit;cursor:pointer;border:0}
+#langs button{background:#fff;padding:6px 9px;border-radius:20px;color:var(--navy)}
+#langs button.on{background:var(--navy);color:#fff}
+h1{font-size:clamp(2.2rem,10vw,4rem);text-align:center;line-height:1.1;color:var(--navy)}
+#hint{text-align:center;margin-top:8px;color:#56627a}
+.stage{height:330px;perspective:900px;display:grid;place-items:center;touch-action:pan-y;cursor:grab}
+#ring{position:relative;width:140px;height:190px;transform-style:preserve-3d}
+#ring button{position:absolute;inset:0;border-radius:22px;background:linear-gradient(150deg,#fff,#dbe7f7);box-shadow:0 14px 30px #174b8b44;border-bottom:8px solid var(--red);font-weight:800;color:var(--navy);padding:8px}
+#ring span{display:block;font-size:3.6rem;margin-bottom:10px;filter:drop-shadow(0 10px 6px #0004)}
+h2{color:var(--navy);margin-bottom:12px}
+#items{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;perspective:800px}
+.item{background:#fff;border-radius:18px;padding:18px 10px;text-align:center;box-shadow:0 10px 24px #174b8b22;animation:in .6s backwards;transition:transform .15s}
+.item span{display:block;font-size:3rem}
+.item b{display:block;color:var(--red);font-size:1.2rem;margin-top:6px}
+@keyframes in{from{opacity:0;transform:rotateX(-70deg) translateY(40px)}}
+footer{text-align:center;padding-top:40px;line-height:2}
+footer a{color:var(--navy)}
+@media(prefers-reduced-motion:reduce){.item{animation:none}}
+</style>
+</head>
+<body>
+<header><div class="logo"><i></i>MinoMart Japan</div><div id="langs"><button data-l="0">EN</button> <button data-l="1">日本語</button> <button data-l="2">नेपाली</button></div></header>
+<section><h1 id="tag"></h1><p id="hint"></p></section>
+<div class="stage" id="stage"><div id="ring"></div></div>
+<section><h2 id="title"></h2><div id="items"></div><p id="note" style="margin-top:14px"></p></section>
+<footer>Pramod Giri<br><a href="mailto:pramodgiri763@gmail.com">pramodgiri763@gmail.com</a><br><a href="tel:09038574534">09038574534</a></footer>
+<script>
+const T=[['Discover Something Different.','Swipe to turn. Tap a category.','Prices are samples.'],
+['ちょっと違う、を見つけよう。','スワイプで回転。カテゴリーをタップ。','価格はサンプルです。'],
+['केही फरक पत्ता लगाउनुहोस्।','घुमाउन स्वाइप गर्नुहोस्। श्रेणी छान्नुहोस्।','मूल्यहरू नमुना मात्र हुन्।']];
+/* icon, names [en, ja, ne], items [icon, en, ja, ne, price] */
+const C=[
+['🍱',['Kitchen & Lunch','キッチン・ランチ','भान्सा र खाजा'],[['🍱','Lunch box','弁当箱','खाजा बट्टा',880],['🥢','Chopsticks','箸','चपस्टिक',330]]],
+['🧽',['Cleaning','掃除用品','सरसफाइ'],[['🧽','Sponge set','スポンジ','स्पन्ज',220],['🧹','Mini broom','ミニほうき','सानो कुचो',550]]],
+['📦',['Home & Storage','収納','घर र भण्डारण'],[['📦','Storage box','収納ボックス','भण्डारण बाकस',990],['🧺','Basket','かご','टोकरी',770]]],
+['🛁',['Bathroom','バス用品','बाथरुम'],[['🧴','Bottle set','詰め替えボトル','बोतल सेट',660],['🪥','Brush stand','歯ブラシ立て','ब्रस स्ट्यान्ड',330]]],
+['🧳',['Travel','旅行・日用品','यात्रा'],[['🧳','Travel pouch','ポーチ','यात्रा झोला',880],['☂️','Umbrella','折りたたみ傘','छाता',1100]]],
+['✏️',['Stationery','文房具','स्टेशनरी'],[['📒','Notebook','ノート','कापी',220],['🖊️','Pen set','ペンセット','कलम सेट',440]]],
+['💡',['Gadgets','便利グッズ','ग्याजेट'],[['💡','LED light','LEDライト','एलईडी बत्ती',660],['🔌','Cable holder','ケーブル留め','केबल होल्डर',330]]]];
+const $=i=>document.getElementById(i),ring=$('ring'),step=360/C.length;
+let lang=0,sel=0,angle=0,x=null,moved=0,idle=0;
+C.forEach((c,i)=>{const b=document.createElement('button');b.style.transform=`rotateY(${i*step}deg) translateZ(190px)`;b.onclick=()=>{if(moved<8){sel=i;angle=-i*step;idle=performance.now()+8000;show()}};ring.appendChild(b)});
+function show(){
+ [...ring.children].forEach((b,i)=>b.innerHTML=`<span>${C[i][0]}</span>${C[i][1][lang]}`);
+ $('tag').textContent=T[lang][0];$('hint').textContent=T[lang][1];$('note').textContent=T[lang][2];$('title').textContent=C[sel][1][lang];
+ $('items').innerHTML=C[sel][2].map((p,i)=>`<div class="item" style="animation-delay:${i*.12}s"><span>${p[0]}</span>${p[lang+1]}<b>¥${p[4]}</b></div>`).join('');
+ document.querySelectorAll('#langs button').forEach((b,i)=>b.className=i==lang?'on':'');
+ document.querySelectorAll('.item').forEach(e=>{e.onpointermove=v=>{const r=e.getBoundingClientRect();e.style.transform=`perspective(500px) rotateY(${(v.clientX-r.left-r.width/2)/5}deg) rotateX(${(r.top+r.height/2-v.clientY)/5}deg)`};e.onpointerleave=()=>e.style.transform=''})
+}
+document.querySelectorAll('#langs button').forEach(b=>b.onclick=()=>{lang=+b.dataset.l;document.documentElement.lang=['en','ja','ne'][lang];show()});
+const s=$('stage');
+s.onpointerdown=e=>{x=e.clientX;moved=0};
+addEventListener('pointermove',e=>{if(x===null)return;const d=e.clientX-x;angle+=d*.4;moved+=Math.abs(d);x=e.clientX});
+addEventListener('pointerup',()=>{x=null;idle=performance.now()+4000});
+addEventListener('pointercancel',()=>x=null);
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let cur=0;
+(function loop(t){if(!calm&&x===null&&t>idle)angle-=.15;cur+=(angle-cur)*.1;ring.style.transform=`translateZ(-190px) rotateX(-6deg) rotateY(${cur}deg)`;requestAnimationFrame(loop)})(0);
+show();
+</script>
+</body>
+</html>
